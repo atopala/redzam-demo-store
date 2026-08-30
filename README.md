@@ -416,12 +416,26 @@ To change the default, edit `apps/web/app/providers/ThemeProvider.tsx`.
 
 ---
 
+## Credits
+
+This project is a derivative work based on
+[**react-ecommerce** by Vinícius Arruda](https://github.com/viniarruda/react-ecommerce),
+released under the MIT License (Copyright © 2020 Vinícius Arruda). It has since
+been substantially rewritten and extended into the white-label Turborepo
+boilerplate documented above.
+
+The original MIT license and copyright notice are retained in
+[`LICENSE`](./LICENSE) as required.
+
 ## License
 
 MIT — free to use, modify, and distribute for personal and commercial projects.
+See [`LICENSE`](./LICENSE) for the full text, including the original copyright
+notice that must be preserved in redistributions.
 
 ---
 
 <p align="center">
-  Built as a white-label e-commerce boilerplate · MIT License
+  Built as a white-label e-commerce boilerplate · MIT License<br/>
+  Derived from <a href="https://github.com/viniarruda/react-ecommerce">viniarruda/react-ecommerce</a>
 </p>
