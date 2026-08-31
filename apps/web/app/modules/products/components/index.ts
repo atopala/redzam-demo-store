@@ -3,3 +3,4 @@ export * from "./ImageGallery";
 export * from "./VariantSelector";
 export * from "./ReviewList";
 export * from "./AddToCartButton";
+export * from "./RelatedProducts";
