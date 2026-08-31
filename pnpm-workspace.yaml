@@ -1,4 +1,21 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+allowBuilds:
+  '@apollo/protobufjs': true
+  '@nestjs/core': true
+  esbuild: true
+onlyBuiltDependencies:
+  - '@apollo/protobufjs'
+  - '@nestjs/core'
+  - '@prisma/engines'
+  - bcrypt
+  - esbuild
+  - prisma
 
+# Force a single React 19 types version across the workspace. Without this,
+# design-system/sdk pull @types/react@18 alongside the app's @types/react@19,
+# and the mismatched ReactNode types break `next build` type-checking.
+overrides:
+  '@types/react': ^19.0.0
+  '@types/react-dom': ^19.0.0

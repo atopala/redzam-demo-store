@@ -16,6 +16,6 @@ export interface UserMenuProps {
     onClick?: () => void;
     children: React.ReactNode;
   }>;
-  menuRef?: React.RefObject<HTMLDivElement>;
+  menuRef?: React.RefObject<HTMLDivElement | null>;
 }
 
