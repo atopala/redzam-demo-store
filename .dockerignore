@@ -1,0 +1,25 @@
+# Keep the Docker build context small and secret-free.
+**/node_modules
+**/dist
+**/dist-api
+**/.next
+**/.turbo
+**/coverage
+**/storybook-static
+
+# Never ship env files into an image
+**/.env
+**/.env.*
+**/*.env
+
+# VCS / IDE / OS cruft
+.git
+.idea
+.vscode
+**/.DS_Store
+
+# Scratch / downloads that shouldn't be in an image
+apps/web/public/products/download
+
+# Docs and misc that aren't needed at runtime
+**/*.md

@@ -47,6 +47,15 @@ const apiConfig = {
   baseURL: resolveApiUrl(process.env.NEXT_PUBLIC_API_URL),
 };
 
+// Redzam widget config. Values come from env at build time (NEXT_PUBLIC_*),
+// with local-dev defaults baked in so no env file is required to run locally.
+// In production these are set as Cloud Run service env vars.
+const REDZAM_HOST =
+  process.env.NEXT_PUBLIC_REDZAM_HOST ?? "http://localhost:8080";
+const REDZAM_WORKSPACE_ID =
+  process.env.NEXT_PUBLIC_REDZAM_WORKSPACE_ID ??
+  "00000000-0000-0000-0000-000000000001";
+
 export default function RootLayout({
   children,
 }: {
@@ -63,6 +72,13 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `(function(){var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}})()`,
           }}
+        />
+        {/* Redzam widget — host + workspace from env (NEXT_PUBLIC_REDZAM_*),
+            defaults to local app-server for dev; set to the Cloud Run URL in prod */}
+        <script
+          async
+          src={`${REDZAM_HOST}/widget.js`}
+          data-workspace={REDZAM_WORKSPACE_ID}
         />
       </head>
       <body>
