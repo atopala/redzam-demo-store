@@ -1,20 +1,29 @@
-# React Ecommerce Boilerplate
+# Redzam Demo Store
 
-> A production-ready, white-label e-commerce boilerplate built on a **Turborepo monorepo**. Clone it, configure your brand in one file, and deploy. Ships with a full storefront, admin panel, REST API, design system, and Storybook.
+> A public, open-source e-commerce demo used to showcase **[Redzam](https://redzam.dev)** — codebase intelligence that turns a plain-language request into a reviewed pull request. This store embeds the Redzam widget so anyone can report a bug or ask for a change and watch an AI agent reason over the codebase and open a real PR.
 
-<!--
-  SCREENSHOTS
-  Run `pnpm dev:app`, then replace placeholders with real captures.
-  Recommended: `npx playwright screenshot http://localhost:3500 .github/screenshots/home.png`
--->
+**Live demo:** https://demo-store.redzam.dev
+**Learn about Redzam:** https://redzam.dev
 
-![](.github/screenshots/home.png)
+---
 
-<p align="center">
-  <img src=".github/screenshots/products.png" width="32%" alt="Products" />
-  <img src=".github/screenshots/pdp.png" width="32%" alt="Product Detail" />
-  <img src=".github/screenshots/admin.png" width="32%" alt="Admin Dashboard" />
-</p>
+## What is this?
+
+This repository is a fully working storefront (Next.js + NestJS + PostgreSQL) that exists for one purpose: to be a **safe, real target codebase** for a live demo of Redzam.
+
+Redzam is an event-driven agent that reasons over a typed, versioned graph of a codebase and proposes changes as pull requests — always reviewed by a human, never merged automatically. This store is one of those codebases: it runs the Redzam widget, so requests made through the widget become scoped, reviewable PRs against **this repo**.
+
+## What can a visitor expect?
+
+- **Browse a real store** — home, product listing with search/filter/sort, product detail with gallery + variants + reviews, guest and authenticated carts, a 3-step checkout, and an admin panel. All backed by a live REST API and database.
+- **Use the Redzam widget** (on the live demo) — describe a bug or a change in plain language, the way any user would. Redzam maps it to the right place in this codebase, reasons about the impact, and opens a pull request here for a human to review.
+- **Read the code** — it's a clean, conventional monorepo (see [Project Structure](#project-structure)), which is exactly what makes it a good demonstration target.
+
+> **Note on media:** all product imagery in this store is self-hosted and brand-free (royalty-free photography or neutral placeholders). No third-party logos or trademarked products are used. Sample products, prices, and reviews are fictional.
+
+## What this is *not*
+
+This is a demo fixture, not a product you deploy to sell things. If you're looking for Redzam itself — the graph indexer, agent, and ingest endpoints — that lives in a separate repository. This store is just the stage it performs on.
 
 ---
 
