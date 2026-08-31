@@ -1,0 +1,49 @@
+name: Redzam Ingest
+
+# Keeps the Redzam codebase graph in sync with this demo store. On every push to
+# main (including PRs that Redzam itself opens and that get merged), the action
+# runs the ingest pipeline: SWC mechanical parse → assemble node/flow skeletons →
+# optional Gemini semantic enrichment → POST the graph to the Redzam API.
+#
+# Only graph metadata is sent — never source code. The workspace is resolved
+# server-side from REDZAM_API_KEY.
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   REDZAM_API_KEY  — per-workspace Redzam API key (Bearer auth)
+#   GEMINI_API_KEY  — Gemini key; enables client-side semantic enrichment
+# Optional repository variable:
+#   REDZAM_API_URL  — Redzam API host (defaults below to the hosted app)
+
+on:
+  push:
+    branches: [main]
+  # Allow manual re-ingest from the Actions tab.
+  workflow_dispatch:
+
+# Avoid overlapping ingests racing on the same workspace.
+concurrency:
+  group: redzam-ingest-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    name: Ingest into Redzam graph
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history is required for delta detection (parent-commit diffing).
+          fetch-depth: 0
+
+      - name: Redzam Ingest
+        uses: atopala/redzam/actions/ingest-action@main
+        with:
+          redzam-api-url: ${{ vars.REDZAM_API_URL || 'https://app.redzam.dev' }}
+          redzam-api-key: ${{ secrets.REDZAM_API_KEY }}
+          # Enables Gemini semantic enrichment (description/tags). Omit the secret
+          # for a mechanical-only graph.
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          # This monorepo's TypeScript source across apps and packages.
+          include: "apps/**/*.ts,apps/**/*.tsx,packages/**/*.ts,packages/**/*.tsx"
+          exclude: "**/*.test.ts,**/*.spec.ts,**/__tests__/**,**/node_modules/**,**/dist/**,**/.next/**,**/generated/**"
