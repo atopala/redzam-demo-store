@@ -4,9 +4,9 @@ services:
     container_name: react-ecommerce-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: react_ecommerce
+      POSTGRES_USER: redzam_demo_store
+      POSTGRES_PASSWORD: redzam_demo_store
+      POSTGRES_DB: redzam_demo_store
     ports:
       - "5432:5432"
     volumes:

@@ -2,6 +2,7 @@ import { PrismaClient } from '../generated/prisma';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import * as bcrypt from 'bcrypt';
+import { seedCatalog } from './seed-catalog';
 
 // Create PostgreSQL connection pool
 // Prefer DIRECT_URL (bypasses PgBouncer) for seed operations,
@@ -327,19 +328,19 @@ async function main() {
   console.log('\n🖼️  Creating product images...');
   await prisma.productImage.createMany({
     data: [
-      // Headphones
-      { productId: headphones.id, url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e', alt: 'Wireless Headphones Front View', sortOrder: 1, isPrimary: true },
-      { productId: headphones.id, url: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b', alt: 'Headphones Side View', sortOrder: 2, isPrimary: false },
+      // Headphones — self-hosted, brand-free images (see apps/web/public/products)
+      { productId: headphones.id, url: '/products/headphones-1.jpg', alt: 'Wireless Headphones Front View', sortOrder: 1, isPrimary: true },
+      { productId: headphones.id, url: '/products/headphones-2.jpg', alt: 'Headphones Side View', sortOrder: 2, isPrimary: false },
       // T-Shirt
-      { productId: tshirt.id, url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab', alt: 'Cotton T-Shirt', sortOrder: 1, isPrimary: true },
+      { productId: tshirt.id, url: '/products/tshirt-1.jpg', alt: 'Cotton T-Shirt', sortOrder: 1, isPrimary: true },
       // Book
-      { productId: book.id, url: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f', alt: 'The Great Gatsby Book Cover', sortOrder: 1, isPrimary: true },
+      { productId: book.id, url: '/products/book-1.jpg', alt: 'Open Book', sortOrder: 1, isPrimary: true },
       // Chair
-      { productId: chair.id, url: 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8', alt: 'Office Chair Front', sortOrder: 1, isPrimary: true },
+      { productId: chair.id, url: '/products/chair-1.jpg', alt: 'Office Chair Front', sortOrder: 1, isPrimary: true },
       // Phone Case
-      { productId: phoneCase.id, url: 'https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb', alt: 'Smartphone Case', sortOrder: 1, isPrimary: true },
+      { productId: phoneCase.id, url: '/products/phonecase-1.jpg', alt: 'Smartphone Case', sortOrder: 1, isPrimary: true },
       // Shoes
-      { productId: shoes.id, url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff', alt: 'Running Shoes', sortOrder: 1, isPrimary: true },
+      { productId: shoes.id, url: '/products/shoes-1.jpg', alt: 'Running Shoes', sortOrder: 1, isPrimary: true },
     ],
     skipDuplicates: true,
   });
@@ -654,6 +655,11 @@ async function main() {
     }),
   ]);
   console.log('✅ Store settings created');
+
+  // ============================================================================
+  // 19. EXPANDED CATALOG (adds ~44 more products for recommendation testing)
+  // ============================================================================
+  await seedCatalog(prisma);
 
   // ============================================================================
   // SUMMARY
