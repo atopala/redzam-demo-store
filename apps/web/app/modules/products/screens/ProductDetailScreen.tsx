@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useProduct, useMe } from "@react-shop/sdk";
-import { ImageGallery, VariantSelector, ReviewList, AddToCartButton } from "../components";
+import { ImageGallery, VariantSelector, ReviewList, AddToCartButton, RecommendedProducts } from "../components";
 import { formatPrice } from "@/lib/format";
 
 const fmt = (n: number) => formatPrice(n);
@@ -187,6 +187,9 @@ export function ProductDetailScreen({ productId }: Props) {
             </div>
           </div>
         </div>
+
+        {/* ── Recommended Products ── */}
+        <RecommendedProducts currentProduct={product} />
 
         {/* ── Reviews ── */}
         <div className="border-t border-[color:var(--shop-border)] py-16">
