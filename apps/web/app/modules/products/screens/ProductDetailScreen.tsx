@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
-import { useProduct, useMe } from "@react-shop/sdk";
+import { useProduct, useProducts, useMe } from "@react-shop/sdk";
 import { ImageGallery, VariantSelector, ReviewList, AddToCartButton } from "../components";
 import { formatPrice } from "@/lib/format";
 
@@ -12,6 +12,7 @@ interface Props { productId: string }
 
 export function ProductDetailScreen({ productId }: Props) {
   const { data: product, isLoading, error } = useProduct(productId);
+  const { data: allProducts } = useProducts();
   const { data: user } = useMe();
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
 
@@ -20,6 +21,43 @@ export function ProductDetailScreen({ productId }: Props) {
   const displayCompare = selectedVariant?.comparePrice ?? product?.comparePrice ?? undefined;
   const hasDiscount = displayCompare && displayCompare > displayPrice;
   const discount = hasDiscount ? Math.round(((displayCompare - displayPrice) / displayCompare) * 100) : 0;
+
+  const relatedProducts = useMemo(() => {
+    if (!allProducts || !product) return [];
+
+    const currentCategoryIds = new Set(
+      product.categories?.map((c) => c.id).filter(Boolean) ?? []
+    );
+    const currentBrand = product.brand?.trim().toLowerCase();
+
+    const candidates = allProducts.filter(
+      (p) => p.id !== product.id && p.isActive !== false
+    );
+
+    const scored = candidates.map((p) => {
+      let score = 0;
+      const sharedCategories =
+        p.categories?.filter((c) => currentCategoryIds.has(c.id)).length ?? 0;
+      if (sharedCategories > 0) {
+        score += sharedCategories * 3;
+      }
+      if (
+        currentBrand &&
+        p.brand &&
+        p.brand.trim().toLowerCase() === currentBrand
+      ) {
+        score += 2;
+      }
+      if (p.isFeatured) {
+        score += 1;
+      }
+      return { product: p, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+
+    return scored.slice(0, 4).map((s) => s.product);
+  }, [allProducts, product]);
 
   if (isLoading) {
     return (
@@ -187,6 +225,81 @@ export function ProductDetailScreen({ productId }: Props) {
             </div>
           </div>
         </div>
+
+        {/* ── Related Products ── */}
+        {relatedProducts.length > 0 && (
+          <div className="border-t border-[color:var(--shop-border)] py-16">
+            <div className="flex items-end justify-between mb-8">
+              <div>
+                <p className="text-[10px] tracking-[0.22em] uppercase text-[color:var(--shop-muted)] mb-2">
+                  Recommended for you
+                </p>
+                <h2 className="font-display text-[clamp(1.75rem,4vw,2.5rem)] font-semibold text-gray-900 dark:text-gray-50 leading-tight">
+                  You Might Also Like
+                </h2>
+              </div>
+              <Link
+                href="/products"
+                className="text-xs tracking-[0.14em] uppercase font-semibold text-[color:var(--shop-muted)] hover:text-[color:var(--color-primary-600)] transition-colors border-b border-transparent hover:border-[color:var(--color-primary-600)] pb-0.5"
+              >
+                View all →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-7">
+              {relatedProducts.map((p) => {
+                const relHasDiscount = p.comparePrice && p.comparePrice > p.price;
+                const relDiscount = relHasDiscount
+                  ? Math.round(((p.comparePrice! - p.price) / p.comparePrice!) * 100)
+                  : 0;
+                return (
+                  <Link
+                    key={p.id}
+                    href={`/products/${p.id}`}
+                    className="group block shop-card"
+                  >
+                    <div className="relative overflow-hidden rounded-xl bg-[color:var(--shop-overlay)] aspect-[3/4]">
+                      <img
+                        src={p.images?.[0]?.url ?? "/placeholder-product.jpg"}
+                        alt={p.title}
+                        className="shop-card-img w-full h-full object-cover"
+                      />
+                      {p.isFeatured && (
+                        <span className="absolute top-3 left-3 text-[10px] font-semibold tracking-[0.14em] uppercase bg-[color:var(--color-primary-600)] text-white px-2.5 py-1 rounded-full">
+                          Featured
+                        </span>
+                      )}
+                      {relHasDiscount && (
+                        <span className="absolute top-3 right-3 text-[10px] font-bold bg-gray-900 text-white px-2.5 py-1 rounded-full">
+                          −{relDiscount}%
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-3">
+                      {p.brand && (
+                        <p className="text-[10px] tracking-[0.14em] uppercase text-[color:var(--shop-muted)] mb-0.5">
+                          {p.brand}
+                        </p>
+                      )}
+                      <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 line-clamp-1 leading-snug">
+                        {p.title}
+                      </h3>
+                      <div className="flex items-baseline gap-2 mt-1">
+                        <span className="font-mono-price text-sm font-bold text-gray-900 dark:text-gray-100">
+                          {fmt(p.price)}
+                        </span>
+                        {relHasDiscount && (
+                          <span className="font-mono-price text-xs text-[color:var(--shop-muted)] line-through">
+                            {fmt(p.comparePrice!)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* ── Reviews ── */}
         <div className="border-t border-[color:var(--shop-border)] py-16">
